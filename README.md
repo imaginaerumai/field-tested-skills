@@ -2,7 +2,7 @@
 
 Agent skills I use every day, kept only where real session logs show they earn their place.
 
-I mined about 600 of my own coding-agent sessions (February to October 2026) for the moments a skill failed: a user correction, a repeated tool error, a leaked process. Each fix lives in the skill as a field note with its evidence. The method is in [docs/field-data.md](docs/field-data.md).
+I mined 735 of my own coding-agent sessions (February to December 2026) for the moments a skill failed: a user correction, a repeated tool error, a leaked process. Each fix lives in the skill as a field note with its evidence. The method is in [docs/field-data.md](docs/field-data.md).
 
 The skills follow the open [Agent Skills spec](https://agentskills.io/specification). They work in any agent that reads `SKILL.md` files, including Claude Code, Codex, GitHub Copilot, Cursor, and OpenCode. No skill depends on one vendor's tools or models.
 
@@ -10,7 +10,7 @@ The skills follow the open [Agent Skills spec](https://agentskills.io/specificat
 
 ```bash
 npx skills add imaginaerumai/field-tested-skills                                    # choose skills and agents
-npx skills add imaginaerumai/field-tested-skills#v1.3.0 -s principal-autopilot -y   # main skill, pinned
+npx skills add imaginaerumai/field-tested-skills#v1.4.0 -s principal-autopilot -y   # main skill, pinned
 ```
 
 You can also copy a folder from `skills/` into your agent's skills directory.
@@ -40,6 +40,10 @@ I wrote it from the idea behind Lauren Tan's poteto-mode and made it stricter fo
 | writing | [unslop](skills/writing/unslop/SKILL.md) | Short rule list against AI tells | Lauren Tan |
 | browser | [agent-browser](skills/browser/agent-browser/SKILL.md) | Browser automation CLI, plus six fixes from 3,492 logged calls | Vercel Labs |
 | ops | [purge-stress](skills/ops/purge-stress/SKILL.md) | Kill leaked headless Chromium that pins the CPU after automation | Marcin Jeziorek |
+| apple | [apple-preflight](skills/apple/apple-preflight/SKILL.md) | Check the Xcode toolchain before a build, with the exact fix for each problem | Marcin Jeziorek |
+| apple | [visionos](skills/apple/visionos/SKILL.md) | Vision Pro development with a lessons file that grows after every run | Marcin Jeziorek, references from Fusengine |
+| apple | [apple-deploy-buddy](skills/apple/apple-deploy-buddy/SKILL.md) | Signing, archive, upload, TestFlight, and App Store submission | Fusengine, forked with our field notes |
+| architecture | [principal-arch-complete](skills/architecture/principal-arch-complete/SKILL.md) | Editable C4 diagrams with a geometry linter and SVG and PNG export | Marcin Jeziorek |
 
 ## Credits
 
@@ -49,6 +53,7 @@ Most of this repo builds on other people's work, and every page says so.
 - Lauren Tan (poteto), [pstack](https://github.com/cursor/plugins/tree/main/pstack): `unslop`, part of `stopslop`, and the idea behind `principal-autopilot`.
 - Siqi Chen (blader), [humanizer](https://github.com/blader/humanizer): the pattern groups in `stopslop`.
 - Vercel Labs, [agent-browser](https://github.com/vercel-labs/agent-browser).
+- Fusengine, [swift-apple-expert](https://github.com/fusengine/agents) (MIT): `apple-deploy-buddy` is a fork of its `build-distribution`, and `visionos` vendors its reference files.
 
 Each derived skill opens with an Origin note and keeps the upstream text verbatim. Our additions sit under Field notes at the end. Its `UPSTREAM.md` pins the source commit and lists every edit. License texts are in [licenses/](licenses/).
 
@@ -63,8 +68,16 @@ CI runs all of these on every push.
 | [scripts/stopslop.test.mjs](scripts/stopslop.test.mjs) | The prose linter flags what it should and skips code and links. |
 | stopslop gate (in validate.mjs) | Our own text has zero hard and strong hits. Borrowed text has zero dashes and emojis, fixed through recorded upstream edits. The standard and linter bundled in `principal-autopilot` match `stopslop` exactly. |
 | [scripts/purge-stress.test.mjs](scripts/purge-stress.test.mjs) | Only leaked and headless browser processes die. Headed browsers survive. |
+| [scripts/principal-arch-complete.test.mjs](scripts/principal-arch-complete.test.mjs) | The diagram example lints and exports. An arrow off its target, or a label over another line, is refused before anything is written. |
+| [scripts/apple-preflight.test.mjs](scripts/apple-preflight.test.mjs) | The preflight passes a healthy Xcode, fails on the Command Line Tools or a missing runtime, and prints the exact fix. Runs on Linux with fake Apple tools. |
 
 After a substantial session I run Matt Pocock's `retro` and turn each finding into a check before writing any prose rule. See [docs/maintenance.md](docs/maintenance.md).
+
+## Example output
+
+`principal-arch-complete` drew this from [example_build.py](skills/architecture/principal-arch-complete/assets/examples/example_build.py), a fictional grocery system. The linter passed before export, and the PNG was checked by eye.
+
+![Pantry containers diagram](skills/architecture/principal-arch-complete/assets/examples/pantry-c2.png)
 
 ## Layout
 

@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# apple-preflight: check the Xcode toolchain before an agent builds, so failures name their fix.
+#
+# Usage: apple-preflight [--platform ios|visionos|watchos|tvos|macos]   (default: ios)
+#        apple-preflight -h
+#
+# Prints one line per check: PASS, WARN, or FAIL, then "fix:" with the exact command.
+# Exit codes: 0 = no FAIL, 1 = at least one FAIL, 2 = bad usage. Never runs sudo or changes anything.
+set -u
+
+PLATFORM=ios
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --platform) PLATFORM="${2:-}"; shift 2 ;;
+    -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "apple-preflight: unknown option '$1' (try -h)" >&2; exit 2 ;;
+  esac
+done
+case "$PLATFORM" in
+  ios) DEVICE="iPhone"; DL="iOS" ;;
+  visionos) DEVICE="Apple Vision Pro"; DL="visionOS" ;;
+  watchos) DEVICE="Apple Watch"; DL="watchOS" ;;
+  tvos) DEVICE="Apple TV"; DL="tvOS" ;;
+  macos) DEVICE=""; DL="" ;;
+  *) echo "apple-preflight: unknown platform '$PLATFORM'" >&2; exit 2 ;;
+esac
+
+FAILS=0
+pass() { printf 'PASS  %-12s %s\n' "$1" "$2"; }
+warn() { printf 'WARN  %-12s %s\n      fix: %s\n' "$1" "$2" "$3"; }
+fail() { printf 'FAIL  %-12s %s\n      fix: %s\n' "$1" "$2" "$3"; FAILS=$((FAILS + 1)); }
+
+# 1. Active developer directory must be a full Xcode, not the Command Line Tools.
+DEV=$(xcode-select -p 2>/dev/null)
+if [ -z "$DEV" ]; then
+  fail xcode "xcode-select not found or no developer directory set" "install Xcode, then: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer"
+elif printf '%s' "$DEV" | grep -q CommandLineTools; then
+  fail xcode "active developer directory is the Command Line Tools ($DEV); xcodebuild will refuse to run" "sudo xcode-select -s /Applications/Xcode.app/Contents/Developer"
+else
+  VER=$(xcodebuild -version 2>/dev/null | head -1)
+  if [ -n "$VER" ]; then pass xcode "$VER at $DEV"
+  else fail xcode "xcodebuild -version failed for $DEV" "open Xcode once to finish setup, or: sudo xcodebuild -runFirstLaunch"; fi
+fi
+
+# 2. A second build on the same DerivedData locks build.db.
+OTHERS=$(pgrep -x xcodebuild 2>/dev/null | wc -l | tr -d ' ')
+if [ "${OTHERS:-0}" -gt 0 ]; then
+  warn builds "$OTHERS other xcodebuild process(es) running; a shared DerivedData gives 'build.db: database is locked'" "pass -derivedDataPath \"\$TMPDIR/dd-\$\$\" to this build, or wait for the others"
+else
+  pass builds "no other xcodebuild running"
+fi
+
+# 3. A simulator for the target platform, addressed by UDID.
+if [ -n "$DEVICE" ]; then
+  LINE=$(xcrun simctl list devices available 2>/dev/null | grep -F "$DEVICE" | head -1)
+  UDID=$(printf '%s' "$LINE" | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -1)
+  if [ -n "$UDID" ]; then
+    NAME=$(printf '%s' "$LINE" | sed -E 's/^ *//; s/ \(.*//')
+    pass simulator "$NAME, use -destination 'id=$UDID'"
+  else
+    fail simulator "no available $DEVICE simulator" "xcodebuild -downloadPlatform $DL"
+  fi
+  # Xcode 27 replaced Simulator.app with Device Hub (Xcode 27 release notes). Scripts that
+  # 'tell application "Simulator"' then fail with "Unable to find application named 'Simulator'".
+  XCODE_APP=${DEV%/Contents/Developer}
+  if [ -d "$XCODE_APP/Contents/Applications/DeviceHub.app" ]; then
+    pass simulator-ui "Device Hub (Xcode 27 and later); open -a DeviceHub. Simulator.app and its AppleScript are gone"
+  elif [ -d "$DEV/Applications/Simulator.app" ]; then
+    pass simulator-ui "Simulator.app; open -a \"$DEV/Applications/Simulator.app\""
+  else
+    warn simulator-ui "neither Device Hub nor Simulator.app found" "drive simulators with xcrun simctl only"
+  fi
+fi
+
+# 4. Signing identities decide whether device builds can work.
+IDS=$(security find-identity -v -p codesigning 2>/dev/null | grep -oE '[0-9]+ valid identit' | grep -oE '^[0-9]+')
+if [ "${IDS:-0}" -gt 0 ]; then
+  pass signing "$IDS valid code signing identities"
+else
+  warn signing "no code signing identity; device builds and archives will fail" "simulator builds: add CODE_SIGNING_ALLOWED=NO; device builds: sign in under Xcode > Settings > Accounts"
+fi
+
+# 5. Environment that breaks or pollutes tool output.
+if [ "${NODE_TLS_REJECT_UNAUTHORIZED:-}" = "0" ]; then
+  warn env "NODE_TLS_REJECT_UNAUTHORIZED=0 disables TLS checks and adds a warning to every Node-based tool call" "unset NODE_TLS_REJECT_UNAUTHORIZED"
+else
+  pass env "NODE_TLS_REJECT_UNAUTHORIZED not disabled"
+fi
+
+[ "$FAILS" -eq 0 ] && echo "apple-preflight: ready for $PLATFORM" || echo "apple-preflight: $FAILS blocking problem(s)"
+[ "$FAILS" -eq 0 ]

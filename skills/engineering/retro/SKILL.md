@@ -5,20 +5,20 @@ license: MIT
 metadata:
   author: Matt Pocock
   adapted-by: Marcin Jeziorek
-  upstream: https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336/skills/engineering/retro
+  upstream: https://github.com/mattpocock/skills/tree/de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e/skills/engineering/retro
   upstream-license: licenses/mattpocock-skills.MIT.txt
 ---
 
 # Retro
 
-> **Origin.** Written by Matt Pocock in [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), pinned at `49dd158`.
-> The upstream text below is verbatim except the edits listed in [UPSTREAM.md](UPSTREAM.md). Our additions live under **Field notes** at the end.
+> **Origin.** Written by Matt Pocock in [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), pinned at `de544d8`.
+> The upstream text below is verbatim except the edits listed in [UPSTREAM.md](UPSTREAM.md). Our additions live under Field notes at the end.
 
 The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
 
 ## Steps
 
-1. Load the `writing-for-agents` skill for the writing style guide.
+1. Load the `writing-for-agents` skill for the style guide to steering files.
 
 2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
 

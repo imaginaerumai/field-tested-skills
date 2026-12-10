@@ -10,7 +10,7 @@ skills/<category>/<name>/
   UPSTREAM.md     required for derived skills
 ```
 
-Categories: `autopilot`, `engineering`, `writing`, `browser`, `ops`.
+Categories: `autopilot`, `engineering`, `writing`, `browser`, `ops`, `apple`, `architecture`.
 
 ## Frontmatter
 
@@ -75,6 +75,14 @@ Rules:
 2. Put every addition in one `## Field notes` section at the end. Each note states what it changes and the evidence behind it: a failure seen in real use, a cross-agent portability gap, or a measured number. No evidence, no note.
 3. If you must edit upstream text (for example a hard dependency on one vendor's tool name), wrap the change in `<!-- changed: reason -->` and list it in `UPSTREAM.md`.
 4. `UPSTREAM.md` records the source URL, the pinned commit, the license, and a bullet list of every change.
+
+## Manifest options (`upstream.json`)
+
+- `stopslop: true` applies the mechanical stopslop fix to upstream Markdown: dashes become commas or "to", and emojis are removed. `UPSTREAM.md` records the counts.
+- A fork gets a new `name`. The port renames the frontmatter and says "Fork of" in the Origin note.
+- `vendor: true` with `include` copies only the listed upstream files into one of our own skills. The validator holds vendored files to the dash and emoji rules only.
+- `edits` may target any file with `file`. Each edit must match exactly once, or the port fails.
+- `notes` adds free-text lines to `UPSTREAM.md`, such as which vendored files were checked against official docs.
 
 ## Agent neutrality
 

@@ -63,6 +63,9 @@ function parseFrontmatter(text, file) {
 const skillFiles = walk(SKILLS).filter((f) => f.endsWith("/SKILL.md"));
 const names = new Map();
 const derivedDirs = new Set();
+// Files vendored from upstream into one of our own skills: borrowed text, so only the dash and emoji rules apply.
+const vendored = new Set(JSON.parse(readFileSync(join(ROOT, "upstream.json"), "utf8")).skills
+  .filter((s) => s.vendor).flatMap((s) => [...s.include, "UPSTREAM.md"].map((f) => join(ROOT, "skills", s.category, s.name, f))));
 
 for (const file of skillFiles) {
   const dir = dirname(file);
@@ -123,6 +126,7 @@ const ownDocs = ["README.md", "AGENTS.md", ...readdirSync(join(ROOT, "docs")).ma
 for (const file of [...ownDocs, ...walk(SKILLS).filter((f) => f.endsWith(".md"))]) {
   const text = readFileSync(file, "utf8");
   const derived = [...derivedDirs].some((d) => file.startsWith(d + "/"));
+  if (vendored.has(file)) { gate(file, text, 0, file.endsWith("/UPSTREAM.md") ? undefined : ["dash", "emoji"]); continue; }
   if (!derived || file.endsWith("/UPSTREAM.md")) { gate(file, text); continue; }
   gate(file, text, 0, ["dash", "emoji"]);
   const at = text.indexOf("\n## Field notes\n");

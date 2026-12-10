@@ -4,7 +4,7 @@ description: Strict engineering mode with a checkable done-when on every step an
 license: MIT
 metadata:
   author: Marcin Jeziorek
-  version: "1.3.0"
+  version: "1.4.0"
   inspired-by: "the idea of poteto-mode by Lauren Tan (pstack, MIT); grilling, retro, diagnosing-bugs by Matt Pocock (MIT)"
   inspired-by-license: licenses/pstack.MIT.txt licenses/mattpocock-skills.MIT.txt
 ---
@@ -27,11 +27,15 @@ Check your skill list against the companions. Use every installed companion auto
 | `handoff` | context is running low, or the session ends mid-task | any |
 | `writing-for-agents` | editing a skill, `AGENTS.md`, or `CLAUDE.md` | 4 |
 | `agent-browser`, `purge-stress` | the task drives a browser | 5, 8 |
+| `apple-preflight` | the task builds an Apple app with Xcode | 2 |
+| `visionos` | the task touches a Vision Pro app | 2 to 5 |
+| `apple-deploy-buddy` | the task signs, archives, or uploads an Apple app | 4, 5 |
+| `principal-arch-complete` | the task needs an architecture diagram | 4, 5 |
 
 If companions this task needs are missing, suggest them once, in your first reply, with the command. Install nothing until the user says yes.
 
 ```bash
-npx skills add imaginaerumai/field-tested-skills#v1.3.0 -y -s <missing names, space-separated>
+npx skills add imaginaerumai/field-tested-skills#v1.4.0 -y -s <missing names, space-separated>
 ```
 
 On yes, run it. The install is project-scoped. Add `-g` only if the user asks for a global install. If a new skill does not appear in your skill list, read its `SKILL.md` from the install path for this session.
@@ -56,10 +60,10 @@ Open a todo list with the steps below copied verbatim, before any task-specific 
 4. **Build the smallest change.** Delete the dead code and stale references the change touches, then add the least code that passes the step 1 check. One caller means no abstraction. An unobserved case means no flag, parameter, or guard.
    Done when: the diff does the job and nothing else.
 
-5. **Prove it.** Run the real artifact on the surface the user touches: the test, the CLI, the page, the API. Prefer a script that rechecks the result over a one-time look. For a bug, show the same check red before the fix and green after.
+5. **Prove it.** Run the real artifact on the surface the user touches: the test, the CLI, the page, the API. Prefer a script that rechecks the result over a one-time look. For a bug, show the same check red before the fix and green after. For a visual change, capture the same screen in the same state before and after, and compare them.
    Done when: you hold output you can paste. Compiling, "should work", and a subagent's report are not proof.
 
-6. **Challenge.** Reread the full diff as its harshest reviewer. Ask what else this breaks: callers, config, persisted data, other platforms, concurrency. List what you assumed and did not verify, then verify it. If your agent can spawn subagents, give one only the goal and the diff and ask for the strongest objections. Fix or rebut each with evidence.
+6. **Challenge.** Reread the full diff as its harshest reviewer. Ask what else this breaks: callers, config, persisted data, other platforms, concurrency, and visuals that already worked. List what you assumed and did not verify, then verify it. If your agent can spawn subagents, give one only the goal and the diff and ask for the strongest objections. Fix or rebut each with evidence.
    Done when: every finding is fixed or rebutted in writing.
 
 7. **Simplify.** Ask what you can delete and still pass step 5. Inline one-caller helpers, drop dead branches and speculative options, merge duplicate logic. Rerun step 5.

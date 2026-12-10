@@ -3,24 +3,31 @@
   "sources": {
     "mattpocock": {
       "repo": "mattpocock/skills",
-      "commit": "49dd158d1076134a641b33efb035946536778336",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
       "author": "Matt Pocock",
       "license": "MIT",
       "licenseFile": "licenses/mattpocock-skills.MIT.txt"
     },
     "pstack": {
       "repo": "cursor/plugins",
-      "commit": "d457567332aa6989e753ea289f30ea2bfbc80bc0",
+      "commit": "86f7cdeff476dad1196e2edc7137488e68b97788",
       "author": "Lauren Tan (poteto)",
       "license": "MIT",
       "licenseFile": "licenses/pstack.MIT.txt"
     },
     "agent-browser": {
       "repo": "vercel-labs/agent-browser",
-      "commit": "dac13bb87468fe9d74a040d862720f6cc17a9565",
+      "commit": "fd77245d0d287c96cf6810a1ef0baa41d11cf9bb",
       "author": "Vercel Labs",
       "license": "Apache-2.0",
       "licenseFile": "licenses/agent-browser.Apache-2.0.txt"
+    },
+    "fusengine": {
+      "repo": "fusengine/agents",
+      "commit": "5b405795b3951350fe486f8f607af031d96bf36b",
+      "author": "Fusengine Sàrl",
+      "license": "MIT",
+      "licenseFile": "licenses/fusengine-claude-plugins.MIT.txt"
     }
   },
   "skills": [
@@ -31,8 +38,8 @@
       "path": "skills/engineering/retro",
       "edits": [
         {
-          "find": "Call the Skill tool with `writing-for-agents` for the writing style guide.",
-          "replace": "Load the `writing-for-agents` skill for the writing style guide.",
+          "find": "Call the Skill tool with `writing-for-agents` for the style guide to steering files.",
+          "replace": "Load the `writing-for-agents` skill for the style guide to steering files.",
           "reason": "agent-neutral: not every agent has a tool named Skill"
         }
       ],
@@ -106,12 +113,66 @@
       "category": "browser",
       "source": "agent-browser",
       "path": "skills/agent-browser",
+      "edits": []
+    },
+    {
+      "name": "apple-deploy-buddy",
+      "category": "apple",
+      "source": "fusengine",
+      "path": "plugins/swift-apple-expert/skills/build-distribution",
+      "description": "Ship Apple apps: code signing, provisioning, archive and upload, TestFlight, App Store submission, screenshots, app icons, and StoreKit, for iOS, iPadOS, macOS, and visionOS. Use when preparing a release, fixing signing errors, or uploading a build.",
       "edits": [
         {
-          "find": "allowed-tools: Bash(agent-browser:*), Bash(npx agent-browser:*)",
-          "replace": "allowed-tools: Bash(agent-browser:*) Bash(npx agent-browser:*)",
-          "reason": "spec requires space-separated allowed-tools"
+          "find": "## Agent Workflow (MANDATORY)\n\nBefore ANY distribution, spawn 3 agents in parallel, one `Agent` call each with a `name`:\n\n1. **fuse-ai-pilot:explore-codebase** - Check existing build configuration\n2. **fuse-ai-pilot:research-expert** - Verify latest App Store requirements\n3. **mcp__XcodeBuildMCP__show_build_settings** - Review build settings\n\nAfter implementation, run **fuse-ai-pilot:sniper** for validation.\n\n",
+          "replace": "## Before any release\n\n1. Read the project's build settings: `xcodebuild -showBuildSettings -scheme <scheme>`.\n2. Check current App Store requirements against Apple's docs before trusting any number here.\n3. Run the `apple-preflight` skill if it is installed.\n\n",
+          "reason": "agent-neutral: the upstream block names Fusengine-only agents and one MCP server"
         }
+      ],
+      "stopslop": true
+    },
+    {
+      "name": "visionos",
+      "category": "apple",
+      "source": "fusengine",
+      "path": "plugins/swift-apple-expert/skills/visionos",
+      "vendor": true,
+      "stopslop": true,
+      "include": [
+        "references/spatial-computing.md",
+        "references/realitykit.md",
+        "references/realitykit-27.md",
+        "references/arkit-spatial.md",
+        "references/spatial-web.md",
+        "references/ornaments.md"
+      ],
+      "edits": [
+        {
+          "file": "references/spatial-computing.md",
+          "find": "| ImmersiveSpace | 3D unbounded | Full environment takeover |",
+          "replace": "| ImmersiveSpace | 3D unbounded | Content around the person; `.mixed` by default, windows stay visible |",
+          "reason": "Apple: immersive spaces default to .mixed and the app's windows remain visible (developer.apple.com/documentation/swiftui/immersivespace)"
+        },
+        {
+          "file": "references/spatial-computing.md",
+          "find": "- Takes over environment\n",
+          "replace": "- Defaults to `.mixed`: content joins the person's surroundings; `.full` replaces them\n",
+          "reason": "same Apple source as above"
+        },
+        {
+          "file": "references/realitykit.md",
+          "find": "let entity = try await Entity(named: \"model.usdz\")",
+          "replace": "let entity = try await Entity(named: \"model\")",
+          "reason": "Apple: the name parameter omits the filename extension (developer.apple.com/documentation/realitykit/entity/init(named:in:))"
+        },
+        {
+          "file": "references/ornaments.md",
+          "find": "Hit targets >= 60x60 pt (HIG /accessibility, visionOS)",
+          "replace": "Hit targets 60x60 pt by default, never below the 28x28 pt minimum (HIG accessibility, visionOS)",
+          "reason": "HIG lists 60x60 pt as the default control size and 28x28 pt as the minimum"
+        }
+      ],
+      "notes": [
+        "Checked against Apple documentation on 2026-12-10: spatial-computing.md, realitykit.md, ornaments.md. Not yet checked: realitykit-27.md, arkit-spatial.md, spatial-web.md."
       ]
     }
   ]
